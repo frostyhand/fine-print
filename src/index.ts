@@ -1,0 +1,11 @@
+export { check, digest, verifyUnchanged, VERSION } from "./check.ts";
+export type { CheckOptions } from "./check.ts";
+export { fromACP } from "./adapters/acp.ts";
+export type { AcpOptions } from "./adapters/acp.ts";
+export { fromUCP } from "./adapters/ucp.ts";
+export type { UcpOptions } from "./adapters/ucp.ts";
+export { RULES, ruleById } from "./rules.ts";
+export { LAWS } from "./laws.ts";
+export { findRecurring, findAgentDirected } from "./text.ts";
+export { guardPayment, PaymentBlocked } from "./guard.ts";
+export type * from "./types.ts";

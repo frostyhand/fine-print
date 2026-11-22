@@ -1,0 +1,62 @@
+{
+  "name": "fine-print",
+  "version": "0.1.0",
+  "description": "A pre-payment check for AI shopping agents. Catches subscriptions, add-ons, hidden fees and changed totals before an agent pays, mapped to US consumer law.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "mcp": "node src/mcp.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "docs": "node scripts/rules-md.ts > RULES.md",
+    "smoke": "npm run build && node scripts/mcp-smoke.mjs"
+  },
+  "keywords": [
+    "agentic-commerce",
+    "ai-agents",
+    "mcp",
+    "acp",
+    "ucp",
+    "checkout",
+    "subscriptions",
+    "consumer-protection",
+    "dark-patterns",
+    "prompt-injection"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^7.0.2"
+  },
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "fine-print-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "RULES.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frostyhand/fine-print.git"
+  }
+}
