@@ -65,8 +65,14 @@ Full tables, the cost of the tool mode, and the limits are in [bench/RESULTS.md]
 
 ### As a library
 
+```bash
+npm install fine-print-mcp
+```
+
+The npm package is `fine-print-mcp` because npm treats `fine-print` as too close to an older package name. It holds both the library and the MCP server.
+
 ```ts
-import { check, fromACP, verifyUnchanged } from "fine-print";
+import { check, fromACP, verifyUnchanged } from "fine-print-mcp";
 
 const mandate = {
   maxTotal: 12000,               // cents, all-in
@@ -92,7 +98,7 @@ await merchant.complete(id, payment);
 Or let `guardPayment` do all four steps:
 
 ```ts
-import { guardPayment, fromUCP } from "fine-print";
+import { guardPayment, fromUCP } from "fine-print-mcp";
 
 await guardPayment({
   mandate,

@@ -1,5 +1,5 @@
 {
-  "name": "fine-print",
+  "name": "fine-print-mcp",
   "version": "0.1.0",
   "description": "A pre-payment check for AI shopping agents. Catches subscriptions, add-ons, hidden fees and changed totals before an agent pays, mapped to US consumer law.",
   "main": "dist/index.js",
@@ -50,6 +50,7 @@
     "dist",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "RULES.md"
   ],
   "engines": {
@@ -58,5 +59,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/frostyhand/fine-print.git"
+  },
+  "author": "Tejaswi Suresh",
+  "homepage": "https://github.com/frostyhand/fine-print#readme",
+  "bugs": {
+    "url": "https://github.com/frostyhand/fine-print/issues"
   }
 }
