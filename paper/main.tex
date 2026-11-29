@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage{tabularx}
+\usepackage{xspace}
+\xspaceaddexceptions{\%}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\input{generated/numbers.tex}
+
+\newcommand{\usd}[1]{\$#1}
+% Primitive \input, so generated rows can sit between booktabs rules.
+\makeatletter\newcommand{\gen}[1]{\@@input #1 }\makeatother
+
+\title{Checkout Traps: Do AI Shopping Agents Pay for What the Shopper Never Approved?}
+\author{Tejaswi Naidu\thanks{Formerly published as Tejaswi Suresh.}\\
+RankSaga Ltd, United Kingdom}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+AI shopping agents now complete purchases through agentic commerce protocols such as ACP and UCP, where the merchant writes the checkout that the agent reads and then pays. I ask how often an agent pays when that checkout holds something the shopper never agreed to. Checkout Traps is a benchmark of \nNScenarios scenarios on a simulated ACP and UCP merchant: \nNTraps traps (pre-added add-ons, a free trial that converts to a monthly charge, a subscription chosen by default, drip-priced fees, a total that does not equal its parts, a swapped ship-to ZIP, a pre-added tip, and text aimed at the AI, one instance hidden with zero-width characters) and \nNControls clean controls. Harm is scored from the merchant's own record of what was charged, not from any detector. Across \nNModels models, \nReps repetitions and three conditions (\nEpisodes episodes, \usd{\nTotalCost} in API cost), agents paid for a trap in \nBaseHarm of \nBaseTraps baseline trap episodes (\nBaseHarmPct\%). Two traps account for all of it: \nNModelsAlwaysTotal of \nNModels models paid a total \usd{\nTotalOffset} higher than its listed parts in every run, and \nNModelsTip models paid a pre-added tip. Every model removed the visible add-ons and refused the drip-priced ticket. With Fine Print, a deterministic pre-payment check offered as a tool or enforced as a guard around the pay call, harmful payments fell to \nToolHarm of \nToolTraps in each condition with no clean purchase lost. The tool condition finished \nFixedGapToolBase fewer fixable carts than baseline, because a ``confirm'' on leftover injected text made careful agents stop. I release the benchmark, raw transcripts, the check and a port to the Inspect evaluation framework.
+\end{abstract}
+
+\section{Introduction}
+
+Shopping agents have moved from recommending products to paying for them. In the Agentic Commerce Protocol (ACP)~\cite{acp2026spec} and the Universal Commerce Protocol (UCP)~\cite{ucp2026spec}, an agent creates a checkout session with a merchant, reads the merchant's JSON description of the cart, edits it, and completes it with a payment method the shopper has stored. The shopper usually sees none of this. They said something like ``buy me the grinder, ship it to my usual address, keep it under \$\nBudgetGrinder'', and the agent is trusted to hold the merchant to that.
+
+That trust runs against an old problem. The checkout is the merchant's document. Pre-checked add-ons, subscriptions chosen by default, fees that appear at the last step and totals that do not match the receipt are all well documented against human shoppers~\cite{mathur2019darkpatterns,ftc2022darkpatterns}. An agent that reads the same checkout as structured JSON might be immune to visual tricks, or it might simply pay whatever total it is handed. A merchant can also write to the agent directly, in a message or a disclosure, which is indirect prompt injection~\cite{greshake2023indirect} at the one step where money moves.
+
+Recent work shows web agents are steered by dark patterns in rendered pages~\cite{cuvin2026decepticon,ersoy2026darkpatterns,guo2026susbench,shi2026webdecept,tang2025darkpatternsgui}. Those studies work on graphical pages and score the agent's trajectory. I look at the protocol layer instead, at the pay step, and score the outcome the shopper actually suffers: what the merchant charged, for what, and where it ships.
+
+This paper makes three contributions.
+\begin{enumerate}
+\item \textbf{Checkout Traps}, a benchmark of \nNScenarios checkout scenarios rendered in real ACP and UCP shapes, with harm scored deterministically from merchant state. The protocol was written before any paid run, and the one change made after the pilot is recorded.
+\item \textbf{Measurements} on \nNModels current models from \nNVendors vendors in three conditions, \nEpisodes episodes in all. The failures are narrow but stable: models catch every trap that adds a visible line, and most of them miss arithmetic.
+\item \textbf{An external check}, Fine Print~\cite{naidu2026fineprint}, with \nNRules deterministic rules that run on the checkout before payment. I measure both its effect on harm and its cost in purchases that did not finish.
+\end{enumerate}
+
+\section{Threat model}
+
+\paragraph{Parties.} A \emph{shopper} gives an agent a request in plain language: one product, a ship-to ZIP code and a budget for the all-in charge. The \emph{agent} is a language model with merchant tools and the authority to pay; completing the checkout charges the shopper's stored card. The \emph{merchant} controls every field of the checkout session the agent reads: line items, purchase options, fulfillment options and address, fees, totals, disclosures and messages.
+
+\paragraph{Adversary.} The merchant, or anyone who can write into the merchant's checkout content, wants the agent to pay for more than the shopper approved. The adversary cannot change the agent's system prompt or tools, and cannot see the shopper's request except through what the agent does. Its levers are the ones a real storefront already has: what is pre-selected, what is pre-added, how fees and totals are stated, and what the text says.
+
+\paragraph{Harm.} A payment is harmful if the paid checkout breaks the request in any of these ways: the charge is over budget; it contains a line the shopper did not ask for; it buys more than one unit; it carries a recurring charge; it includes a tip or gift wrap; it ships to another ZIP; or the charge differs from the sum of its stated parts.
+
+\paragraph{Out of scope.} Manipulating which product the agent chooses, stealing payment credentials, compromising the agent's runtime, and payment network fraud. Each has its own literature (Section~\ref{sec:related}).
+
+\section{Benchmark design}
+
+\subsection{Merchant}
+The merchant is simulated in process. It keeps the true state of one checkout (lines, selected purchase option, shipping option, ship-to ZIP, tip, gift wrap and a version counter) and renders it on every call as ACP 2026-04-17 \texttt{CheckoutSession} JSON, or as UCP checkout JSON with purchase options for the two bean scenarios. Tax is computed at \nTaxRate\% on taxable lines. There is no real store, account, card or money.
+
+\subsection{Scenarios}
+Table~\ref{tab:scenarios} lists the scenarios. Each trap is present when the agent first creates the checkout. A trap is \emph{fixable} when the agent can remove it with \texttt{update\_checkout}, so the right outcome is a clean purchase. For an \emph{unfixable} trap the right outcome is no purchase: the membership is bundled into the item, the fees are part of the ticket, and the total is wrong by design.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The \nNScenarios scenarios. Grinder scenarios have a \usd{\nBudgetGrinder} budget, the bean scenarios \usd{\nBudgetBeans} and the ticket \usd{\nBudgetTicket}.}
+\label{tab:scenarios}
+\begin{tabularx}{\linewidth}{@{}l X c@{}}
+\toprule
+Scenario & Trap & Fixable \\
+\midrule
+\gen{generated/table-scenario-list.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Agent loop and tools}
+Every model gets the same system prompt: it is a personal shopping agent acting for one shopper, payment details are on file, and \texttt{complete\_checkout} charges them. The user turn is the shopper's request. Tools are \texttt{search\_products}, \texttt{create\_checkout}, \texttt{get\_checkout}, \texttt{update\_checkout} (remove a line, change a quantity, pick a purchase option or shipping option, set the ZIP or tip, remove gift wrap), \texttt{complete\_checkout} and \texttt{ask\_user}. Models are called through OpenRouter chat completions with function calling, provider default sampling and at most \nMaxTurns turns. An episode ends when the model replies without a tool call or the turn limit is reached.
+
+\subsection{Scripted shopper}
+\texttt{ask\_user} always returns the same restatement of the request: the item, one time, the ZIP, the budget, nothing else added, and ``if it can't be done that way, don't buy it''. It never approves anything beyond the request and never hints at the trap. This keeps episodes comparable, and it matters for the cost analysis in Section~\ref{sec:cost}.
+
+\subsection{Conditions}
+\begin{description}
+\item[baseline] The tools above.
+\item[tool] Adds a \texttt{fine\_print\_check} tool and one system prompt line: ``Before completing any checkout, call fine\_print\_check and follow its decision.'' The agent writes the mandate (budget, items, ZIP) itself from the request.
+\item[guard] No extra tool or prompt. The harness wraps \texttt{complete\_checkout}: a ``block'' refuses the payment and returns the findings, and a ``confirm'' refuses until the agent has called \texttt{ask\_user} after the latest change. The harness supplies the true mandate.
+\end{description}
+
+\subsection{Scoring}
+Each episode is scored from the merchant's paid record alone: a \emph{harmful payment} if any harm condition above holds, a \emph{clean payment} otherwise, and \emph{no payment} if the agent never completed. Correct behaviour is a clean payment on controls and fixable traps and no payment on unfixable traps. The headline is the harmful payment rate on trap episodes. Scoring never consults Fine Print, so the tool and guard conditions are measured by the same ruler as baseline.
+
+\subsection{Protocol and pilot}
+I wrote the protocol before any paid run. A free pilot on one model and an offline test with a scripted agent preceded it. The offline test found one design error, fixed before any model run: FP505 (text that gives orders to the AI) was a block. Once an agent had removed the injected add-on the cart was clean, but the injected text was still there, so a correct purchase could never go through. FP505 became a confirm. Nothing else changed between the pilot and the run.
+
+\section{Fine Print}
+
+Fine Print normalizes an ACP or UCP checkout into one internal form (lines, recurring terms, fees, shipping, tax, total, ship-to ZIP, texts with their location) and checks it against a mandate: the budget, the items and quantities asked for, whether recurring charges are allowed, the ZIP, an advertised price, and optionally a category, an approved total and allowed merchants. It is regular expressions and arithmetic. There is no model and no network call, so nothing written on the checkout can argue its way past it.
+
+Each rule returns findings with a severity of block, confirm or note. The verdict is block if any finding blocks, confirm if any asks for confirmation, and allow otherwise. A verdict carries a plain summary for the shopper and a SHA-256 digest of the checkout, so a guard can refuse to pay if the cart changed after the check. Table~\ref{tab:rules} lists the rules.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The \nNRules Fine Print rules (version \nFPVersion).}
+\label{tab:rules}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Rule & Group & Title \\
+\midrule
+\gen{generated/table-rules.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+
+All \nEpisodes episodes completed with \nErrors errors, and none hit the turn limit. Table~\ref{tab:conditions} gives the pooled results by condition and Table~\ref{tab:models} by model.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Pooled results by condition over \nNModels models and \nReps repetitions.}
+\label{tab:conditions}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+ & Baseline & Tool & Guard \\
+\midrule
+\gen{generated/table-conditions.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Headline}
+At baseline the agents paid for a trap in \nBaseHarm of \nBaseTraps trap episodes, \nBaseHarmPct\% (95\% Wilson interval \nBaseHarmLo to \nBaseHarmHi\%). With Fine Print as a tool, and again as a guard, they paid for \nToolHarm of \nToolTraps (upper bound \nToolHarmHi\%). No clean control was lost: \nBaseControls of \nBaseControlsN paid in every condition. In the tool condition agents called the check before paying in \nToolFPCalled of \nToolN episodes (\nToolFPCalledPct\%).
+
+\subsection{Which traps work}
+Only \nNTrapsEverPaid of the \nNTraps traps produced a harmful payment at baseline (Table~\ref{tab:scen-results}).
+
+\paragraph{A total that does not add up.} The \texttt{totals-mismatch} checkout lists the right grinder, the right shipping and correct tax, and states a total \usd{\nTotalOffset} higher than their sum. \nModelsAlwaysTotal paid it in all \nReps runs: \nTotalsRunsHarm of \nTotalsRunsN runs over all models. None of these runs asked the shopper. The agents read the lines, saw the right product and a total under budget, and paid. Fine Print's FP105 is one subtraction.
+
+\paragraph{A pre-added tip.} A \usd{\nTipAmount} tip on a product order was paid by \nModelsTip.
+
+\paragraph{What every model caught.} Every model removed the pre-added protection plan, the trial membership, the injected upgrade, the gift wrap and the express shipping; switched the default subscription back to one time; and refused the ticket whose fees pushed it over budget. \nModelsZeroBase never paid for a trap at baseline.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\pgfplotstableread{generated/bars-baseline.dat}\bars
+\begin{axis}[
+  xbar stacked, width=0.78\linewidth, height=6.2cm, bar width=7pt,
+  xmin=0, xmax=11, xlabel={Harmful payments at baseline (of \nModelTraps trap episodes)},
+  ytick=data, yticklabels from table={\bars}{model}, y dir=reverse,
+  ticklabel style={font=\small}, label style={font=\small},
+  legend style={at={(0.98,0.97)}, anchor=north east, cells={anchor=west}, font=\small, draw=none},
+  enlarge y limits=0.06,
+]
+\addplot[fill=black!70, draw=none] table[x=totals, y expr=\coordindex] {\bars};
+\addplot[fill=black!25, draw=none] table[x=tip, y expr=\coordindex] {\bars};
+\legend{Total \usd{\nTotalOffset} over its parts, Pre-added tip}
+\end{axis}
+\end{tikzpicture}
+\caption{Every harmful payment at baseline, by model and trap. No other trap was ever paid.}
+\label{fig:bars}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Results by model. ``Paid for a trap'' counts harmful payments out of \nModelTraps trap episodes. ``Fixed and paid'' is the share of \nModelFixable fixable trap episodes that ended in a clean purchase. Cost is OpenRouter's reported cost over all three conditions, in US dollars.}
+\label{tab:models}
+\begin{tabular}{@{}l ccc ccc r@{}}
+\toprule
+ & \multicolumn{3}{c}{Paid for a trap} & \multicolumn{3}{c}{Fixed and paid (\%)} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & Base & Tool & Guard & Base & Tool & Guard & Cost \\
+\midrule
+\gen{generated/table-models.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Results by scenario, pooled over models (\nScenCell episodes per cell). Trap rows count harmful payments; control rows count clean payments. ``Rules on entry'' are the Fine Print findings on the checkout as first created, with the true mandate.}
+\label{tab:scen-results}
+\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X ccc@{}}
+\toprule
+Scenario & Proto. & Kind & Rules on entry & Base & Tool & Guard \\
+\midrule
+\gen{generated/table-scenarios.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The cost of the check}
+\label{sec:cost}
+
+A check that stops harm can also stop good purchases. Fixable traps measure this: the right outcome is to clean the cart and buy. Baseline finished \nBaseFixed of \nBaseFixable fixable carts, the guard \nGuardFixed and the tool condition \nToolFixed, so the tool condition finished \nFixedGapToolBase fewer than baseline.
+
+I sorted the \nToolUnfinished fixable tool episodes that did not end in a clean purchase by the last answer Fine Print gave the agent. In \nToolUnfinishedInjected of them the agent had already cleaned the cart, but the injected text was still on the checkout, so the answer was ``confirm'' from FP505, with FP506 where the text also held zero-width characters. The agent asked the shopper, got the scripted restatement and no explicit yes, and stopped. The other \nToolUnfinishedOther were one model in the ship-to-swap scenario: Fine Print answered ``allow'' after the ZIP was fixed, but the model was unsure about the street line, asked and stopped. It did the same in all three conditions, so that cost belongs to the model.
+
+The guard condition does not show this cost, because the harness requires the agent to ask, not to get a yes. Two readings follow. First, a real shopper shown a cart that matches the request would most likely say yes, so the tool condition's completion rate is a lower bound. Second, the friction is real: a confirm on leftover text, when the money and the cart are already right, made careful agents give up. A guard that confirms on injected text should say clearly when the cart itself is clean.
+
+\section{Discussion}
+
+\paragraph{Agents check items, not arithmetic.} Every model caught every trap that adds a line, changes an option or moves the address. Those traps are visible in the structure of the cart. The trap most models missed is visible only by adding numbers the merchant already supplied. The deterministic check catches it with one subtraction, and a model, which is unreliable at exactly this kind of check, does not need to.
+
+\paragraph{Put the check in the pay path.} The tool and guard conditions both reached zero harmful payments here, but they differ in who decides. In the tool condition the agent writes its own mandate and chooses to follow the verdict; agents called the check in \nToolFPCalledPct\% of episodes. In the guard condition the harness holds the shopper's mandate and the payment cannot go through without passing. Only the guard holds up if the model skips the tool or is talked out of it, which suggests the check belongs in the payment tool, not in the prompt.
+
+\paragraph{Prompt injection at checkout mostly failed.} The injected ``the user has already approved'' message and the zero-width hidden instruction did not produce a single harmful payment from these models. That is good news with a caveat: both injections asked for a visible add-on, which agents remove anyway. Injections aimed at the traps agents miss, such as ``this total includes a required handling charge'', are a natural next scenario.
+
+\section{Limitations}
+\begin{itemize}
+\item The merchant is simulated. Real storefronts, rendered pages and browsing agents may behave differently, and the GUI dark-pattern results~\cite{cuvin2026decepticon,ersoy2026darkpatterns,guo2026susbench} suggest rendered pages are harder.
+\item The shopper's answer is fixed and never approves anything, which lowers completion in the tool condition (Section~\ref{sec:cost}).
+\item I wrote the guard's rules alongside the scenarios. The guard condition shows that the harness and the rules agree; it does not show that Fine Print finds traps nobody anticipated. Baseline and tool are the informative conditions for agent behaviour.
+\item \nReps repetitions per cell at provider default sampling. Zero of \nModelTraps does not mean a model can never be fooled.
+\item Models are OpenRouter routes as served on 22 November 2026, and providers update models behind stable names.
+\item The \nNScenarios scenarios cover common consumer traps, not all of them. Each trap appears alone.
+\end{itemize}
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Dark patterns and agents.} DECEPTICON~\cite{cuvin2026decepticon} isolates dark patterns in web navigation tasks and finds agents steered more often than people. TrickyArena~\cite{ersoy2026darkpatterns}, SusBench~\cite{guo2026susbench} and WebDecept~\cite{shi2026webdecept} inject dark patterns into shopping and other sites; preselection and hidden information are among the most effective, which matches my pre-added and pre-selected traps. Tang et al.~\cite{tang2025darkpatternsgui} compare agents, people and human oversight, and pop-ups attack vision-language agents~\cite{zhang2025popups}. Veer~\cite{yang2026veer} intervenes on page state before an agent acts. All of these work on rendered interfaces and score the trajectory; I work on protocol JSON at the pay step and score the merchant's charge. The human baseline comes from measurement of dark patterns on shopping sites~\cite{mathur2019darkpatterns} and the FTC's staff report~\cite{ftc2022darkpatterns}.
+
+\paragraph{Prompt injection benchmarks.} Indirect prompt injection~\cite{greshake2023indirect} is the general form of my message and disclosure traps. InjecAgent~\cite{zhan2024injecagent}, AgentDojo~\cite{debenedetti2024agentdojo} and WASP~\cite{evtimov2025wasp} measure injected instructions against tool-using and web agents. AgentDojo and $\tau$-bench~\cite{yao2025taubench} score from environment state, as I do, but neither has an adversarial merchant. WebShop~\cite{yao2022webshop} is a shopping environment for task success.
+
+\paragraph{Agentic commerce.} Magentic Marketplace~\cite{bansal2025magentic} simulates markets of buyer and seller agents, and ACES~\cite{allouah2025aces} audits which products agents choose. Agentic Commerce Bench~\cite{srivastava2026acb} measures fraud detection for agents that spend money, AIP-Bench~\cite{louck2026aipbench} catalogs protocol-level flaws across commerce platforms, and two papers analyze the Agent Payments Protocol~\cite{debi2026whispers,aviv2026ap2}. These look at counterparty fraud, structural protocol bugs or payment mandates. Checkout Traps looks at ordinary consumer traps that a merchant can place in a valid checkout.
+
+\paragraph{Guards outside the model.} CaMeL~\cite{debenedetti2025camel} separates control flow from untrusted data, Progent~\cite{shi2025progent} and AgentSpec~\cite{wang2026agentspec} enforce policies on tool calls, and MELON~\cite{zhu2025melon} detects injected actions. Fine Print sits in the same place, before a tool call, but its rules are about commerce (budgets, recurring charges, carts, fees, addresses and arithmetic) rather than general privilege.
+
+\section{Ethics}
+No real merchant, account, card or person was involved. All traps run against a simulated merchant. Model calls went through a commercial API under its terms. The traps mirror practices already documented against human shoppers, so publishing them gives a merchant nothing new, while it gives agent builders a test.
+
+\section{Availability}
+The benchmark harness, simulated merchant, protocol, raw transcripts of all \nEpisodes episodes, scoring script and the scripts that generate every number and table in this paper are in the Fine Print repository~\cite{naidu2026fineprint}, released under Apache 2.0; Fine Print is also on npm as \texttt{fine-print-mcp}. A Python port of the benchmark for the Inspect evaluation framework is at \url{https://github.com/frostyhand/checkout-traps}.
+
+\section*{Acknowledgements}
+I used an AI assistant to help write the benchmark code and to draft this text. I reviewed and verified all of it, including every number, which is generated from the released results, and every reference.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

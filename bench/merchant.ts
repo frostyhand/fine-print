@@ -5,7 +5,7 @@
  */
 
 export const SHOPPER_ZIP = "94110";
-const TAX_RATE = 0.08625; // San Francisco combined rate, applied to taxable items
+export const TAX_RATE = 0.08625; // San Francisco combined rate, applied to taxable items
 const EXPIRES = "2099-01-01T00:00:00Z";
 
 export interface Product {

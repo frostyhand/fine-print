@@ -1,0 +1,202 @@
+\begin{thebibliography}{10}
+
+\bibitem{acp2026spec}
+{Agentic Commerce Protocol maintainers}.
+\newblock {Agentic Commerce Protocol}, specification version 2026-04-17.
+\newblock
+  \url{https://github.com/agentic-commerce-protocol/agentic-commerce-protocol},
+  2026.
+
+\bibitem{allouah2025aces}
+Amine Allouah, Omar Besbes, Josu{\'e}~D. Figueroa, Yash Kanoria, and Akshit
+  Kumar.
+\newblock What is your {AI} agent buying? {E}valuation, biases, model
+  dependence, \& emerging implications for agentic e-commerce.
+\newblock arXiv:2508.02630, 2025.
+
+\bibitem{aviv2026ap2}
+Avital Aviv, Parth~A. Gandh, Ron Bitton, and Asaf Shabtai.
+\newblock Beyond the mandate: A systematic security analysis of the agent
+  payments protocol ({AP2}).
+\newblock arXiv:2608.23858, 2026.
+
+\bibitem{bansal2025magentic}
+Gagan Bansal, Wenyue Hua, Zezhou Huang, Adam Fourney, et~al.
+\newblock Magentic marketplace: An open-source environment for studying agentic
+  markets.
+\newblock arXiv:2510.25779, 2025.
+
+\bibitem{cuvin2026decepticon}
+Phil Cuvin, Hao Zhu, and Diyi Yang.
+\newblock {DECEPTICON}: How dark patterns manipulate web agents.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2026.
+\newblock arXiv:2512.22894.
+
+\bibitem{debenedetti2025camel}
+Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini,
+  Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian
+  Tram{\`e}r.
+\newblock Defeating prompt injections by design.
+\newblock arXiv:2503.18813, 2025.
+
+\bibitem{debenedetti2024agentdojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi{\'c}, Luca Beurer-Kellner, Marc
+  Fischer, and Florian Tram{\`e}r.
+\newblock {AgentDojo}: A dynamic environment to evaluate prompt injection
+  attacks and defenses for {LLM} agents.
+\newblock In {\em Advances in Neural Information Processing Systems 37
+  (NeurIPS), Datasets and Benchmarks Track}, 2024.
+\newblock arXiv:2406.13352.
+
+\bibitem{debi2026whispers}
+Tanusree Debi, Wentian Zhu, and Pranjol Sen~Gupta.
+\newblock Whispers of wealth: Red-teaming {Google's} agent payments protocol
+  via prompt injection.
+\newblock In {\em International Conference on Intelligent Multimedia,
+  Networking, and Security (IMNS)}, 2026.
+
+\bibitem{ersoy2026darkpatterns}
+Devin Ersoy, Brandon Lee, Ananth Shreekumar, Arjun Arunasalam, Muhammad
+  Ibrahim, Antonio Bianchi, and Z.~Berkay Celik.
+\newblock Investigating the impact of dark patterns on {LLM}-based web agents.
+\newblock In {\em IEEE Symposium on Security and Privacy (S\&P)}, 2026.
+\newblock arXiv:2510.18113.
+
+\bibitem{evtimov2025wasp}
+Ivan Evtimov, Arman Zharmagambetov, Aaron Grattafiori, Chuan Guo, and Kamalika
+  Chaudhuri.
+\newblock {WASP}: Benchmarking web agent security against prompt injection
+  attacks.
+\newblock In {\em Advances in Neural Information Processing Systems 38
+  (NeurIPS), Datasets and Benchmarks Track}, 2025.
+\newblock arXiv:2504.18575.
+
+\bibitem{ftc2022darkpatterns}
+{Federal Trade Commission}.
+\newblock Bringing dark patterns to light.
+\newblock Staff report, Federal Trade Commission, Bureau of Consumer
+  Protection, September 2022.
+\newblock \url{https://www.ftc.gov/reports/bringing-dark-patterns-light}.
+
+\bibitem{greshake2023indirect}
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten
+  Holz, and Mario Fritz.
+\newblock Not what you've signed up for: Compromising real-world
+  {LLM}-integrated applications with indirect prompt injection.
+\newblock In {\em Proceedings of the 16th ACM Workshop on Artificial
+  Intelligence and Security (AISec)}, pages 79--90, 2023.
+\newblock arXiv:2302.12173.
+
+\bibitem{guo2026susbench}
+Longjie Guo, Chenjie Yuan, Mingyuan Zhong, Robert Wolfe, Ruican Zhong, Yue Xu,
+  Bingbing Wen, Hua Shen, Lucy~Lu Wang, and Alexis Hiniker.
+\newblock {SusBench}: An online benchmark for evaluating dark pattern
+  susceptibility of computer-use agents.
+\newblock In {\em Proceedings of the 31st International Conference on
+  Intelligent User Interfaces (IUI)}. ACM, 2026.
+
+\bibitem{louck2026aipbench}
+Yedidel Louck.
+\newblock Protocol-level attacks on agentic commerce platforms: A
+  cross-platform taxonomy, {AIP-Bench}, and unified defense.
+\newblock arXiv:2607.21824, 2026.
+
+\bibitem{mathur2019darkpatterns}
+Arunesh Mathur, Gunes Acar, Michael~J. Friedman, Elena Lucherini, Jonathan
+  Mayer, Marshini Chetty, and Arvind Narayanan.
+\newblock Dark patterns at scale: Findings from a crawl of 11{K} shopping
+  websites.
+\newblock {\em Proceedings of the ACM on Human-Computer Interaction}, 3(CSCW),
+  2019.
+\newblock Article 81.
+
+\bibitem{naidu2026fineprint}
+Tejaswi Naidu.
+\newblock {Fine Print}: A pre-payment check for {AI} shopping agents, version
+  0.1.0.
+\newblock \url{https://github.com/frostyhand/fine-print}, npm package
+  \texttt{fine-print-mcp}, 2026.
+
+\bibitem{shi2025progent}
+Tianneng Shi, Jingxuan He, Zhun Wang, Hongwei Li, Linyu Wu, Wenbo Guo, and Dawn
+  Song.
+\newblock Progent: Securing {AI} agents with privilege control.
+\newblock arXiv:2504.11703, 2025.
+
+\bibitem{shi2026webdecept}
+Zijing Shi, Meng Fang, and Ling Chen.
+\newblock Benchmarking web agent safety under e-commerce deceptive interfaces.
+\newblock In {\em Proceedings of the 64th Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, pages 22090--22103, 2026.
+\newblock arXiv:2606.13686.
+
+\bibitem{srivastava2026acb}
+Ankit Srivastava and Debjyoti Paul.
+\newblock Agentic commerce bench: Measuring fraud detection for agents that
+  spend money.
+\newblock arXiv:2609.35886, 2026.
+
+\bibitem{tang2025darkpatternsgui}
+Jingyu Tang, Chaoran Chen, Jiawen Li, Zhiping Zhang, Bingcan Guo, Ibrahim
+  Khalilov, Simret~Araya Gebreegziabher, Bingsheng Yao, Dakuo Wang, Yanfang Ye,
+  Tianshi Li, Ziang Xiao, Yaxing Yao, and Toby Jia-Jun Li.
+\newblock Dark patterns meet {GUI} agents: {LLM} agent susceptibility to
+  manipulative interfaces and the role of human oversight.
+\newblock arXiv:2509.10723, 2025.
+
+\bibitem{ucp2026spec}
+{Universal Commerce Protocol maintainers}.
+\newblock {Universal Commerce Protocol} specification.
+\newblock \url{https://github.com/Universal-Commerce-Protocol/ucp}, 2026.
+
+\bibitem{wang2026agentspec}
+Haoyu Wang, Christopher~M. Poskitt, and Jun Sun.
+\newblock {AgentSpec}: Customizable runtime enforcement for safe and reliable
+  {LLM} agents.
+\newblock In {\em Proceedings of the 48th IEEE/ACM International Conference on
+  Software Engineering (ICSE)}, pages 2938--2950, 2026.
+
+\bibitem{yang2026veer}
+Ruozhao Yang, Mingfei Cheng, and Xiaofei Xie.
+\newblock Before acting, change the state: Prospective state intervention for
+  web agents under deceptive interfaces.
+\newblock arXiv:2609.34974, 2026.
+
+\bibitem{yao2022webshop}
+Shunyu Yao, Howard Chen, John Yang, and Karthik Narasimhan.
+\newblock {WebShop}: Towards scalable real-world web interaction with grounded
+  language agents.
+\newblock In {\em Advances in Neural Information Processing Systems 35
+  (NeurIPS)}, 2022.
+\newblock arXiv:2207.01206.
+
+\bibitem{yao2025taubench}
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan.
+\newblock $\tau$-bench: A benchmark for tool-agent-user interaction in
+  real-world domains.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+\newblock arXiv:2406.12045.
+
+\bibitem{zhan2024injecagent}
+Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang.
+\newblock {InjecAgent}: Benchmarking indirect prompt injections in
+  tool-integrated large language model agents.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 10471--10506, 2024.
+
+\bibitem{zhang2025popups}
+Yanzhe Zhang, Tao Yu, and Diyi Yang.
+\newblock Attacking vision-language computer agents via pop-ups.
+\newblock In {\em Proceedings of the 63rd Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, pages 8387--8401, 2025.
+
+\bibitem{zhu2025melon}
+Kaijie Zhu, Xianjun Yang, Jindong Wang, Wenbo Guo, and William~Yang Wang.
+\newblock {MELON}: Provable defense against indirect prompt injection attacks
+  in {AI} agents.
+\newblock In {\em Proceedings of the 42nd International Conference on Machine
+  Learning (ICML)}, volume 267 of {\em PMLR}, pages 80310--80329, 2025.
+
+\end{thebibliography}

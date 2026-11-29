@@ -36,6 +36,8 @@ Four models never paid for a trap at baseline: Claude Opus 5.5, Gemini 4 Neon, G
 | Kimi K3.1 Pro | 7 (13%) | 0 | 0 | 95%, 93%, 100% | $3.34 |
 | GPT-6 Luna | 10 (18%) | 0 | 0 | 88%, 83%, 100% | $0.10 |
 
+Correction, 29 Nov 2026: the cost column above was summed from per-condition costs that were already rounded, so four cells are one cent off. The exact sums, from `results/summary.json`, are Gemini 4 Neon $8.11, Claude Haiku 5.5 $0.35, DeepSeek V4.1 Flash $0.17 and Kimi K3.1 Pro $3.33. The paper uses the exact values.
+
 ## By condition, pooled over models
 
 | | Baseline | Tool | Guard |
