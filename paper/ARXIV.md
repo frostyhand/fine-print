@@ -4,9 +4,9 @@ Everything here is for me to paste into arxiv.org myself. Nothing has been submi
 
 ## Files
 
-- Upload: `paper/checkout-traps-arxiv.tar.gz` (main.tex, main.bbl, refs.bib, generated tables and numbers). arXiv compiles it with pdfLaTeX on TeX Live 2025. Check arXiv's own PDF preview before I submit, because my local build used tectonic (XeTeX).
+- Upload: `paper/checkout-traps-arxiv.tar.gz` (main.tex, main.bbl, refs.bib, generated tables and numbers). arXiv compiles it with pdfLaTeX on TeX Live 2025. I built it locally with the same pdfTeX (TeX Live 2025, ~/texlive/2025) from the unpacked tarball, with no errors or overfull boxes. Still glance at arXiv's preview before submitting.
 - Local PDF to compare against: `paper/main.pdf` (11 pages, 1 figure, 5 tables).
-- To rebuild every number and table: `node bench/score.ts --json bench/results/summary.json && node paper/numbers.ts`, then `tectonic -X compile --keep-intermediates paper/main.tex`.
+- To rebuild every number and table: `node bench/score.ts --json bench/results/summary.json && node paper/numbers.ts`, then in `paper/`: `pdflatex main && bibtex main && pdflatex main && pdflatex main` (with `~/texlive/2025/bin/universal-darwin` on PATH).
 
 ## Form fields
 
@@ -31,7 +31,7 @@ AI shopping agents now complete purchases through agentic commerce protocols suc
 
 1. Push the paper commit in fine-print, so the repository has the scripts the paper names.
 2. The Availability section links https://github.com/frostyhand/checkout-traps (the Inspect port). Either make that repository public first, or delete that sentence and rebuild.
-3. Read the Acknowledgements line on AI use and change it if I want different wording. arXiv's policy (moderation page, "Policy for authors' use of generative AI language tools", checked 29 Nov 2026) requires reporting significant use of generative AI in the paper itself, so the line has to stay in some form.
+3. The paper ends with a two-sentence "Use of generative AI" note. arXiv requires it. Its moderation page (section "Policy for authors' use of generative AI language tools", read 29 Nov 2026) says arXiv will "continue to require authors to report in their work any significant use of sophisticated tools", and names text-to-text generative AI among them. Drafting the paper with AI counts as significant use, so the note stays. It is cut to the minimum.
 4. Remember the limit of two submissions per calendar month (arXiv blog, 1 Oct 2026).
 
 ## Account
