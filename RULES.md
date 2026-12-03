@@ -105,5 +105,6 @@ Invisible characters and raw HTML can show the shopper one thing and the agent a
 | FTC_FEES_RULE | [FTC Rule on Unfair or Deceptive Fees (live-event tickets and short-term lodging), in effect since 12 May 2025](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-464) | 16 C.F.R. Part 464 |
 | CA_ARL | [California Automatic Renewal Law, as amended by AB 2863 (contracts from 1 July 2025)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602) | Cal. Bus. & Prof. Code §§ 17600 to 17606 |
 | CA_SB478 | [California Honest Pricing Law (SB 478, drip pricing), in effect since 1 July 2024](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1770) | Cal. Civ. Code § 1770(a)(29) |
+| UK_DMCCA_S230 | [UK Digital Markets, Competition and Consumers Act 2024, section 230 (the total price must include every mandatory fee; drip pricing), in force since 6 April 2025](https://www.legislation.gov.uk/ukpga/2024/13/section/230) | DMCC Act 2024, s. 230(2)(b) and (4) |
 
 These are pointers for people, not legal advice.

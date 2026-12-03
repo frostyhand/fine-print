@@ -2,7 +2,7 @@
 
 **A pre-payment check for AI shopping agents.** Call it right before your agent pays. It reads the merchant's checkout and stops the payment, or asks the human, when the cart holds something the shopper never agreed to: a subscription, a free trial that turns paid, an add-on, a fee that only appeared at checkout, a total that changed, or text that gives orders to the AI.
 
-Every check is plain code. There is no model in the loop and no network call, so nothing a merchant writes on the page can talk its way past it. Each finding links to the US consumer law it relates to.
+Every check is plain code. There is no model in the loop and no network call, so nothing a merchant writes on the page can talk its way past it. Each finding links to the US or UK consumer law it relates to.
 
 ```
 Do not pay yet. You will be charged $15.30 by beans.example today.
@@ -80,7 +80,7 @@ const mandate = {
   items: [{ match: "grinder", maxQuantity: 1 }],
   shipToPostalCode: "94110",
   advertisedPrice: 8900,         // what the listing showed
-  buyerState: "CA",
+  buyerState: "CA",              // or buyerCountry: "GB" for UK law
 };
 
 const session = await merchant.getCheckoutSession(id);   // ACP CheckoutSession JSON
@@ -146,7 +146,7 @@ npm test
 
 ## Not legal advice
 
-The law references tell a person which US rule a practice relates to. A finding does not mean a merchant broke the law, and a clean result does not mean a checkout is compliant.
+The law references tell a person which US or UK rule a practice relates to. For UK buyers (`buyerCountry: "GB"`), fee findings cite the Digital Markets, Competition and Consumers Act 2024, section 230, and the drip pricing check counts VAT as part of the price. The UK subscription contracts rules (sections 253 to 281 of that Act) are not in force yet, so recurring findings carry no UK reference for now. A finding does not mean a merchant broke the law, and a clean result does not mean a checkout is compliant.
 
 ## Roadmap
 

@@ -26,6 +26,7 @@ const mandateSchema = z.object({
   advertisedPrice: z.number().int().optional().describe("The price shown on the listing before checkout, in minor units."),
   category: z.enum(["general", "live_event_ticket", "short_term_lodging"]).optional(),
   buyerState: z.string().length(2).optional().describe("Two-letter US state of the shopper, for example CA."),
+  buyerCountry: z.string().length(2).optional().describe("Two-letter country of the shopper (ISO 3166-1), for example GB. GB cites UK law. Default: US."),
 });
 
 const server = new McpServer({ name: "fine-print", version: VERSION });

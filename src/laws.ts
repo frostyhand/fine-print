@@ -1,7 +1,7 @@
 import type { LawRef } from "./types.ts";
 
 /**
- * US law references. Each one was checked against the statute or the agency
+ * US and UK law references. Each one was checked against the statute or the agency
  * page. These are pointers for humans, not legal advice: a finding means
  * "this is the kind of practice the rule targets", not "this merchant broke the law".
  */
@@ -36,17 +36,33 @@ export const LAWS = {
     cite: "Cal. Civ. Code § 1770(a)(29)",
     url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1770",
   },
+  UK_DMCCA_S230: {
+    id: "UK_DMCCA_S230",
+    name: "UK Digital Markets, Competition and Consumers Act 2024, section 230 (the total price must include every mandatory fee; drip pricing), in force since 6 April 2025",
+    cite: "DMCC Act 2024, s. 230(2)(b) and (4)",
+    url: "https://www.legislation.gov.uk/ukpga/2024/13/section/230",
+  },
 } as const satisfies Record<string, LawRef>;
 
+/** True when the buyer is in the United Kingdom. */
+export function isUK(buyerCountry?: string): boolean {
+  const c = buyerCountry?.toUpperCase();
+  return c === "GB" || c === "UK";
+}
+
 /** Recurring-charge laws that apply to a buyer, given their state. */
-export function recurringLaws(buyerState?: string): LawRef[] {
+export function recurringLaws(buyerState?: string, buyerCountry?: string): LawRef[] {
+  // The UK subscription contracts regime (DMCC Act 2024, ss. 253 to 281) is not in
+  // force yet (checked on legislation.gov.uk, December 2026), so no UK reference for now.
+  if (isUK(buyerCountry)) return [];
   const laws: LawRef[] = [LAWS.ROSCA];
   if (buyerState?.toUpperCase() === "CA") laws.push(LAWS.CA_ARL);
   return laws;
 }
 
 /** Hidden-fee laws that apply, given the category and the buyer's state. */
-export function feeLaws(category?: string, buyerState?: string): LawRef[] {
+export function feeLaws(category?: string, buyerState?: string, buyerCountry?: string): LawRef[] {
+  if (isUK(buyerCountry)) return [LAWS.UK_DMCCA_S230];
   const laws: LawRef[] = [];
   if (category === "live_event_ticket" || category === "short_term_lodging") laws.push(LAWS.FTC_FEES_RULE);
   if (buyerState?.toUpperCase() === "CA") laws.push(LAWS.CA_SB478);

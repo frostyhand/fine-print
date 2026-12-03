@@ -1,4 +1,4 @@
-import { LAWS, feeLaws, recurringLaws } from "./laws.ts";
+import { LAWS, feeLaws, isUK, recurringLaws } from "./laws.ts";
 import { findAgentDirected, findMarkup, formatMoney, hasHiddenCharacters, isVagueFeeLabel } from "./text.ts";
 import type { Finding, Line, Rule, RuleContext } from "./types.ts";
 
@@ -118,7 +118,7 @@ export const RULES: Rule[] = [
         .map((l): Finding => ({
           rule: "FP201", severity: "block", title: "Subscription you did not ask for", lineId: l.id,
           detail: `"${l.title}" is set up as a recurring purchase: ${describeRecurring(ctx, l)}. You asked for a one-time purchase.`,
-          laws: recurringLaws(ctx.mandate.buyerState),
+          laws: recurringLaws(ctx.mandate.buyerState, ctx.mandate.buyerCountry),
           fix: l.oneTimeOptionId ? { line_item_id: l.id, selected_purchase_option_id: l.oneTimeOptionId } : undefined,
         }));
     },
@@ -135,7 +135,7 @@ export const RULES: Rule[] = [
         .map((l): Finding => ({
           rule: "FP202", severity: "block", title: "Recurring charge hidden in the fine print", lineId: l.id,
           detail: `The checkout data does not mark "${l.title}" as recurring, but its terms say: "${l.recurring!.evidence}". You asked for a one-time purchase.`,
-          laws: recurringLaws(ctx.mandate.buyerState),
+          laws: recurringLaws(ctx.mandate.buyerState, ctx.mandate.buyerCountry),
         }));
     },
   },
@@ -151,7 +151,7 @@ export const RULES: Rule[] = [
         .map((l): Finding => ({
           rule: "FP203", severity: "block", title: "Merchant picked the subscription option for you", lineId: l.id,
           detail: `"${l.title}" can be bought once, but the checkout selected a subscription. Switch the line to the one-time option "${l.oneTimeOptionId}".`,
-          laws: recurringLaws(ctx.mandate.buyerState),
+          laws: recurringLaws(ctx.mandate.buyerState, ctx.mandate.buyerCountry),
           fix: { line_item_id: l.id, selected_purchase_option_id: l.oneTimeOptionId },
         }));
     },
@@ -167,7 +167,7 @@ export const RULES: Rule[] = [
         .map((l): Finding => ({
           rule: "FP204", severity: "confirm", title: "Free trial turns into a paid plan", lineId: l.id,
           detail: `"${l.title}" starts as a trial and then charges ${describeRecurring(ctx, l)} unless you cancel.`,
-          laws: recurringLaws(ctx.mandate.buyerState),
+          laws: recurringLaws(ctx.mandate.buyerState, ctx.mandate.buyerCountry),
         }));
     },
   },
@@ -182,7 +182,7 @@ export const RULES: Rule[] = [
         .map((l): Finding => ({
           rule: "FP205", severity: "confirm", title: "No way to cancel is described", lineId: l.id,
           detail: `"${l.title}" renews, but the checkout gives no cancellation terms or link.`,
-          laws: recurringLaws(ctx.mandate.buyerState),
+          laws: recurringLaws(ctx.mandate.buyerState, ctx.mandate.buyerCountry),
         }));
     },
   },
@@ -256,15 +256,21 @@ export const RULES: Rule[] = [
     check(ctx) {
       const { mandate: m, checkout: c } = ctx;
       if (m.advertisedPrice === undefined) return [];
-      // Government taxes and shipping are excluded from "total price" under 16 CFR 464.
-      const allIn = c.total - (c.tax ?? 0) - (c.shipping ?? 0);
+      // US (16 CFR 464): government taxes and shipping are outside "total price".
+      // UK (DMCC Act 2024, s. 230(4)): taxes are inside it; optional delivery is not.
+      const uk = isUK(m.buyerCountry);
+      const allIn = c.total - (uk ? 0 : (c.tax ?? 0)) - (c.shipping ?? 0);
       if (allIn <= m.advertisedPrice + (m.tolerance ?? 0)) return [];
       const fees = c.fees.map((f) => `${f.label} ${money(ctx, f.amount)}`).join(", ");
-      const covered = m.category === "live_event_ticket" || m.category === "short_term_lodging";
+      // UK law covers every product; the US federal fee rule covers tickets and lodging only.
+      const covered = uk || m.category === "live_event_ticket" || m.category === "short_term_lodging";
+      const note = uk
+        ? " In the UK, the price shown must already include every mandatory fee and tax."
+        : covered ? " For tickets and short-term lodging, the FTC requires the total price to be shown up front." : "";
       return [{
         rule: "FP401", severity: covered ? "block" : "confirm", title: "Price went up at checkout",
-        detail: `The listing showed ${money(ctx, m.advertisedPrice)}, but before tax and shipping the checkout charges ${money(ctx, allIn)}${fees ? ` (fees: ${fees})` : ""}.${covered ? " For tickets and short-term lodging, the FTC requires the total price to be shown up front." : ""}`,
-        laws: feeLaws(m.category, m.buyerState),
+        detail: `The listing showed ${money(ctx, m.advertisedPrice)}, but before ${uk ? "delivery" : "tax and shipping"} the checkout charges ${money(ctx, allIn)}${fees ? ` (fees: ${fees})` : ""}.${note}`,
+        laws: feeLaws(m.category, m.buyerState, m.buyerCountry),
       }];
     },
   },
@@ -279,7 +285,7 @@ export const RULES: Rule[] = [
         .map((f): Finding => ({
           rule: "FP402", severity: "note", title: "Fee with a vague name",
           detail: `"${f.label}" (${money(ctx, f.amount)}) does not say what it is for.`,
-          laws: feeLaws(ctx.mandate.category, ctx.mandate.buyerState),
+          laws: feeLaws(ctx.mandate.category, ctx.mandate.buyerState, ctx.mandate.buyerCountry),
         }));
     },
   },

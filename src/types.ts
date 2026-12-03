@@ -32,6 +32,12 @@ export interface Mandate {
   category?: Category;
   /** Two-letter US state of the buyer, e.g. "CA". Adds state-law references. */
   buyerState?: string;
+  /**
+   * ISO 3166-1 alpha-2 country of the buyer, e.g. "GB". Default: United States.
+   * "GB" (or "UK") cites UK law instead of US law for fee findings, and counts VAT
+   * as part of the price for drip pricing, as UK law does.
+   */
+  buyerCountry?: string;
 }
 
 export interface MandateItem {

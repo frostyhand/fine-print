@@ -118,3 +118,36 @@ test("every rule has a stable id, a title and a reason", () => {
     assert.doesNotMatch(`${r.title} ${r.why}`, /—| - /);
   }
 });
+
+test("UK buyer: drip pricing cites the DMCC Act 2024, s. 230, for any product", () => {
+  const fx = load("acp-ticket-drip-pricing");
+  const c = fromACP(fx.checkout);
+  const uk = check({ ...fx.mandate, buyerState: undefined, buyerCountry: "GB" }, c, { now: NOW });
+  const f = uk.findings.find((x) => x.rule === "FP401")!;
+  assert.equal(f.severity, "block");
+  assert.deepEqual(f.laws.map((l) => l.id), ["UK_DMCCA_S230"]);
+  assert.match(f.detail, /In the UK, the price shown must already include every mandatory fee and tax\./);
+  for (const n of uk.findings.filter((x) => x.rule === "FP402")) assert.deepEqual(n.laws.map((l) => l.id), ["UK_DMCCA_S230"]);
+  // A general product: the US rule only asks for confirmation, the UK rule blocks.
+  const general = { ...fx.mandate, category: "general" as const, buyerState: undefined };
+  assert.equal(check(general, c, { now: NOW }).findings.find((x) => x.rule === "FP401")!.severity, "confirm");
+  assert.equal(check({ ...general, buyerCountry: "uk" }, c, { now: NOW }).findings.find((x) => x.rule === "FP401")!.severity, "block");
+});
+
+test("UK buyer: VAT added at checkout counts as drip pricing, US sales tax does not", () => {
+  const fx = load("acp-ticket-drip-pricing");
+  const c: Checkout = { ...fromACP(fx.checkout), fees: [], tax: 1500, total: 9000 };
+  const mandate = { ...fx.mandate, category: "general" as const, buyerState: undefined };
+  assert.equal(check(mandate, c, { now: NOW }).findings.some((x) => x.rule === "FP401"), false);
+  const uk = check({ ...mandate, buyerCountry: "GB" }, c, { now: NOW }).findings.find((x) => x.rule === "FP401")!;
+  assert.ok(uk);
+  assert.match(uk.detail, /before delivery/);
+});
+
+test("UK buyer: no US references; no UK subscription reference until that regime is in force", async () => {
+  const { feeLaws, recurringLaws } = await import("../src/laws.ts");
+  assert.deepEqual(feeLaws("live_event_ticket", "CA", "GB").map((l) => l.id), ["UK_DMCCA_S230"]);
+  assert.deepEqual(recurringLaws("CA", "GB"), []);
+  assert.deepEqual(recurringLaws("CA").map((l) => l.id), ["ROSCA", "CA_ARL"]);
+  assert.deepEqual(feeLaws(undefined, undefined, "US").map((l) => l.id), ["FTC_ACT_5"]);
+});
