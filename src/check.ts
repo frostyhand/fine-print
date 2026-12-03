@@ -3,7 +3,7 @@ import { RULES } from "./rules.ts";
 import { formatMoney } from "./text.ts";
 import type { Checkout, Decision, Finding, Mandate, Rule, Verdict } from "./types.ts";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 export interface CheckOptions {
   now?: Date;

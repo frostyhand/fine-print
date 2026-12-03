@@ -1,6 +1,6 @@
 {
   "name": "fine-print-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A pre-payment check for AI shopping agents. Catches subscriptions, add-ons, hidden fees and changed totals before an agent pays, mapped to US consumer law.",
   "main": "dist/index.js",
   "scripts": {
